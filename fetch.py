@@ -5,9 +5,7 @@ CITIES = {"Tlemcen": (34.88, -1.32), "Alger": (36.75, 3.06),
           "Oran": (35.70, -0.63), "Constantine": (36.37, 6.61),
           "Ouargla": (31.95, 5.33)}
 
-conn = psycopg2.connect(host="localhost", dbname="weather", user="postgres",
-    password=os.getenv("PGPASSWORD") or getpass.getpass("Mot de passe PostgreSQL : "))
-
+conn = psycopg2.connect(os.environ["DATABASE_URL"])
 with conn, conn.cursor() as cur:
     cur.execute("""CREATE TABLE IF NOT EXISTS raw_weather (
         city text, observed_at timestamp, temperature real,

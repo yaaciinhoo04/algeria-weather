@@ -1,5 +1,7 @@
 import json, os
 import psycopg2, requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 CITIES = {"Alger": (36.75, 3.06), "Oran": (35.70, -0.63), "Tlemcen": (34.88, -1.32),
           "Constantine": (36.37, 6.61), "Annaba": (36.90, 7.77), "Sétif": (36.19, 5.41),
@@ -8,18 +10,23 @@ CITIES = {"Alger": (36.75, 3.06), "Oran": (35.70, -0.63), "Tlemcen": (34.88, -1.
 FIELDS = "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"
 INSERT = "INSERT INTO raw_weather VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING"
 
+session = requests.Session()
+session.mount("https://", HTTPAdapter(max_retries=Retry(
+    total=5, backoff_factor=3, status_forcelist=[429, 500, 502, 503, 504])))
+r = session.get("https://api.open-meteo.com/v1/forecast", timeout=60, params={
+    "latitude": ",".join(str(a) for a, _ in CITIES.values()),
+    "longitude": ",".join(str(b) for _, b in CITIES.values()),
+    "timezone": "Africa/Algiers", "current": FIELDS, "hourly": FIELDS,
+    "past_hours": 24, "forecast_hours": 0})
+r.raise_for_status()
+
 conn = psycopg2.connect(os.environ["DATABASE_URL"])
 with conn, conn.cursor() as cur:
     cur.execute("""CREATE TABLE IF NOT EXISTS raw_weather (
         city text, observed_at timestamp, temperature real,
         humidity real, wind real, code int, UNIQUE (city, observed_at))""")
     out = {}
-    for city, (lat, lon) in CITIES.items():
-        r = requests.get("https://api.open-meteo.com/v1/forecast", timeout=30, params={
-            "latitude": lat, "longitude": lon, "timezone": "Africa/Algiers",
-            "current": FIELDS, "hourly": FIELDS, "past_hours": 24, "forecast_hours": 0})
-        r.raise_for_status()
-        d = r.json()
+    for (city, (lat, lon)), d in zip(CITIES.items(), r.json()):
         h, c = d["hourly"], d["current"]
         for row in zip(h["time"], *(h[f] for f in FIELDS.split(","))):
             cur.execute(INSERT, (city, *row))

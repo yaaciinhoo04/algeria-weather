@@ -3,9 +3,17 @@ on:
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,3 +23,8 @@ jobs:
       - run: python fetch.py
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - run: cp index.html site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4

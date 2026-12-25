@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/data.json",
+      "destination": "https://yaaciinhoo04.github.io/algeria-weather/data.json"
+    }
+  ]
+}

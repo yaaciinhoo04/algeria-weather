@@ -20,10 +20,35 @@ html{scroll-behavior:smooth}nav a{color:inherit;text-decoration:none;padding:9px
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @media(max-width:860px){.k{grid-column:span 6}.wide,.side{grid-column:span 12}body{padding:12px}.pin text{display:none}.pin.sel text{display:block}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* motion and polish */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.45,.5,1)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 50% at 10% 0,#0071e312,transparent),radial-gradient(50% 45% at 100% 30%,#0071e30d,transparent)}
+.card{-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 1px 0 #ffffff14,0 1px 2px #0000000a,0 8px 30px #0000000d;animation:up .7s var(--ease) backwards;transition:translate .45s var(--ease),box-shadow .45s var(--ease),background-color .3s}
+.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}.card:nth-child(4){animation-delay:.18s}.card:nth-child(5){animation-delay:.24s}.card:nth-child(6){animation-delay:.3s}.card:nth-child(7){animation-delay:.36s}.card:nth-child(8){animation-delay:.42s}
+@media(hover:hover){.card:hover{translate:0 -3px;box-shadow:inset 0 1px 0 #ffffff14,0 2px 4px #0000000a,0 18px 44px #00000017}button:not(.on):hover,nav a:hover{background:#0071e314}.pin:hover circle:not(.halo){transform:scale(1.35);filter:drop-shadow(0 0 6px var(--blue))}.row:hover span{translate:3px}[dir=rtl] .row:hover span{translate:-3px}}
+button,nav a{transition:background-color .25s,color .25s,scale .35s var(--spring);border-radius:99px}.row{border-radius:14px}.row span{transition:translate .3s var(--ease)}.row b{font-variant-numeric:tabular-nums}
+button:active,nav a:active{scale:.95}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.seg{position:relative;isolation:isolate}.seg.slide::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:0;width:var(--w);translate:var(--x);border-radius:99px;background:var(--ink);transition:translate .5s var(--spring),width .4s var(--ease)}.seg.slide button.on{background:none}
+.pin circle{transform-box:fill-box;transform-origin:center;transition:transform .45s var(--spring),filter .3s,stroke-width .3s}
+.pin .halo{stroke:none;pointer-events:none;opacity:0;animation:pulse 3.6s var(--ease) infinite}.pin.sel .halo{animation-duration:2.2s}
+.pin.sel circle:not(.halo){transform:scale(1.25);filter:drop-shadow(0 0 5px var(--blue))}
+@keyframes pulse{0%{transform:scale(1);opacity:.4}70%,100%{transform:scale(2.4);opacity:0}}
+.sky{position:relative}.sky>svg{position:absolute;top:12px;inset-inline-end:14px;width:32px;height:32px;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sky .spin{transform-origin:12px 12px;animation:spin 18s linear infinite}.sky .drift{animation:drift 5s ease-in-out infinite alternate}.sky .fall{animation:fall 1.6s ease-in infinite}
+@keyframes spin{to{rotate:360deg}}@keyframes drift{from{translate:-1px}to{translate:1.5px}}@keyframes fall{from{translate:0 -1px;opacity:0}40%{opacity:1}to{translate:0 2px;opacity:0}}
+.chip{transition:translate .3s var(--ease)}.chip:hover{translate:0 -2px}
+#theme{transition:rotate .6s var(--spring),scale .35s var(--spring)}[data-theme=dark] #theme{rotate:180deg}
+.sk{height:120px;border-radius:24px;background:linear-gradient(100deg,var(--card) 30%,var(--line) 50%,var(--card) 70%) 0 0/300% 100%;animation:sh 1.4s linear infinite}.sk.big{grid-column:span 12;height:420px}
+@keyframes sh{from{background-position:100% 0}to{background-position:0 0}}
+[dir=rtl] .k strong[data-n]{direction:ltr;text-align:right}
+.pin:focus-visible{outline:0}.pin:focus-visible circle:not(.halo){stroke:var(--blue);stroke-width:4}
+@media(max-width:420px){.k strong[data-n]{font-size:1.8rem;line-height:2.75rem;white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <header><div class="brand"><b>Algeria Weather</b><br><small id="by"></small></div>
 <nav class="seg" id="nav"></nav><div class="seg" id="langs"></div><div class="seg"><button id="theme" aria-label="Theme">◐</button></div></header>
-<main id="app"><p class="m" style="margin-top:40px">…</p></main><footer class="m" id="foot"></footer>
+<main id="app" aria-busy="true"><div class="grid" style="margin-top:40px" aria-hidden="true"><div class="sk k"></div><div class="sk k"></div><div class="sk k"></div><div class="sk k"></div><div class="sk big"></div></div></main><footer class="m" id="foot"></footer>
 <script>
 const MAP="M490.0,369.0L410.5,419.1L343.3,470.8L310.6,482.5L284.8,485.1L284.6,468.3L273.8,464.1L259.4,456.5L253.8,444.2L175.6,386.8L97.3,329.4L10.0,265.7L10.4,260.7L10.4,258.9L10.2,227.7L47.7,208.3L70.9,204.3L89.9,197.2L98.8,184.1L125.9,173.7L126.9,154.2L140.3,151.9L150.8,142.2L181.2,137.7L185.4,127.5L179.3,121.9L171.3,94.1L169.9,78.1L161.2,61.3L183.5,46.9L208.6,42.3L223.2,31.5L245.6,23.5L284.9,18.8L323.3,16.7L335.0,20.6L356.8,10.2L381.6,10.0L391.1,16.1L407.0,14.5L402.2,28.0L405.9,53.1L400.5,74.8L386.2,89.5L388.2,109.3L407.2,125.0L407.4,131.3L421.7,141.9L431.6,189.2L439.1,212.4L440.3,224.6L436.3,246.1L437.9,258.1L435.0,272.5L437.0,289.0L427.8,300.0L441.5,319.2L442.4,330.4L450.6,345.1L461.5,340.3L479.8,352.5L490.0,369.0Z",AUTHOR="Yacine Belasri";
 const T={en:["The sky over Algeria","Updated","Temperature","Feels of the air","Wind","Sky","Last 24 hours","Map","Cities, warmest first","Alerts","No alerts right now.","Heat","Frost","Strong wind","Rain","Storm","Clear","Cloudy","Fog","Snow","Designed and built by","Data: Open-Meteo","Humidity","Data unavailable."],
@@ -37,25 +62,47 @@ const at=s=>s.slice(11,16);
 function chart(h){const v=h.map(p=>p[1]),lo=Math.min(...v)-2,hi=Math.max(...v)+2,a=new Date(h[0][0]),span=new Date(h.at(-1)[0])-a||1;
 const p=h.map(q=>`${30+(new Date(q[0])-a)/span*560},${190-(q[1]-lo)/(hi-lo)*170}`).join(" ");
 return `<svg viewBox="0 0 600 220" direction="ltr" role="img" aria-label="${t(6)}"><polygon points="30,195 ${p} 590,195" fill="var(--blue)" opacity=".1"/><polyline points="${p}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round"/><g fill="var(--mute)" font-size="12"><text x="0" y="24">${Math.round(hi)}°</text><text x="0" y="190">${Math.round(lo)}°</text><text x="30" y="214">${at(h[0][0])}</text><text x="555" y="214">${at(h.at(-1)[0])}</text></g></svg>`}
+const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+function morph(a,b){if(a.nodeName!==b.nodeName){a.replaceWith(b);return}if(a.nodeType===3){if(a.data!==b.data)a.data=b.data;return}
+for(const {name} of [...a.attributes])if(!b.hasAttribute(name))a.removeAttribute(name);
+for(const {name,value} of b.attributes)if(a.getAttribute(name)!==value)a.setAttribute(name,value);patch(a,b)}
+function patch(a,b){const o=[...a.childNodes],n=[...b.childNodes];for(let i=0;i<Math.max(o.length,n.length);i++)!o[i]?a.append(n[i]):!n[i]?o[i].remove():morph(o[i],n[i])}
+function set(el,html){const x=document.createElement("template");x.innerHTML=html;patch(el,x.content)}
+function thumb(el){const b=el.querySelector(".on");if(!b)return;el.style.setProperty("--w",b.offsetWidth+"px");el.style.setProperty("--x",b.offsetLeft+"px");requestAnimationFrame(()=>el.classList.add("slide"))}
+function count(el){const to=+el.dataset.n,from=el._v??0,suf=el.dataset.s;el._v=to;cancelAnimationFrame(el._f);if(still()||from===to){el.textContent=to+suf;return}
+let t0;const step=now=>{t0??=now;const k=Math.min(1,(now-t0)/800);el.textContent=Math.round(from+(to-from)*(1-(1-k)**3))+suf;if(k<1)el._f=requestAnimationFrame(step)};el.textContent=from+suf;el._f=requestAnimationFrame(step)}
+const fade=el=>!still()&&el?.animate([{opacity:0,translate:"0 6px"},{opacity:1,translate:"0 0"}],{duration:450,easing:"cubic-bezier(.2,.8,.2,1)"});
+const CLOUD='<path d="M7 17h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.700 1.200A3 3 0 0 0 7 17z"/>';
+function icon(c){const snow=(c>=71&&c<=77)||c==85||c==86,drops=d=>`<g class="drift">${CLOUD}</g><path class="fall" d="${d}"/>`;
+const g=c>=95?drops("M12 17l-2 3h3l-1 3"):snow?drops("M9 20h.01M13 21h.01M16 20h.01"):c>=51?drops("M9 19l-1 2M13 19l-1 2M17 19l-1 2"):c>=45?'<path class="drift" d="M4 9h14M6 13h14M4 17h12"/>':c>=2?`<g class="drift">${CLOUD}</g>`:'<g class="spin"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></g>';
+return `<svg viewBox="0 0 24 24" aria-hidden="true">${g}</svg>`}
+let shown={};
 function draw(){document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl":"ltr";
 $("#by").textContent=`by ${AUTHOR}`;$("#foot").innerHTML=`${t(20)} <b>${AUTHOR}</b><br>${t(21)}`;
-$("#langs").innerHTML=[["en","EN"],["fr","FR"],["ar","ع"]].map(([k,l])=>`<button class="${k==lang?"on":""}" data-l="${k}">${l}</button>`).join("");
-$("#nav").innerHTML=[[7,"map"],[6,"chart"],[9,"alerts"]].map(([i,id])=>`<a href="#${id}">${t(i)}</a>`).join("");if(!D)return;const c=D[city],all=Object.entries(D).sort((a,b)=>b[1].t-a[1].t);
+set($("#langs"),[["en","EN"],["fr","FR"],["ar","ع"]].map(([k,l])=>`<button class="${k==lang?"on":""}" data-l="${k}" aria-pressed="${k==lang}">${l}</button>`).join(""));thumb($("#langs"));
+set($("#nav"),[[7,"map"],[6,"chart"],[9,"alerts"]].map(([i,id])=>`<a href="#${id}">${t(i)}</a>`).join(""));if(!D)return;const c=D[city],all=Object.entries(D).sort((a,b)=>b[1].t-a[1].t);
 const alerts=all.flatMap(([n,x])=>[x.t>=40&&11,x.t<=2&&12,x.w>=40&&13,x.c>=51&&x.c<=67&&14,x.c>=80&&x.c<=82&&14,x.c>=95&&15].filter(Boolean).map(i=>`<div class="chip"><b>${t(i)}</b> · ${nm(n)}</div>`));
 const kpi=[[2,Math.round(c.t)+"°"],[22,Math.round(c.h)+"%"],[4,Math.round(c.w)+" km/h"],[5,sky(c.c)]];
-$("#app").innerHTML=`<h1>${t(0)}</h1><p class="m">${nm(city)} · ${t(1)} ${at(c.at)}</p><div class="grid">
-${kpi.map(([i,v])=>`<section class="card k"><small>${t(i)}</small><strong>${v}</strong></section>`).join("")}
-<section id="map" class="card wide"><h2>${t(7)}</h2><svg viewBox="-10 -20 520 545" direction="ltr" style="max-height:560px"><path class="land" d="${MAP}"/>${all.map(([n,x])=>{const [px,py]=xy(x.lon,x.lat);return `<g class="pin ${n==city?"sel":""}" data-c="${n}" tabindex="0" role="button" aria-label="${nm(n)}"><circle cx="${px}" cy="${py}" r="9" fill="${col(x.t)}"/><text x="${px}" y="${py+(["Alger","Annaba","Oran","Sétif","Ghardaïa"].includes(n)?-14:22)}">${nm(n)} ${Math.round(x.t)}°</text></g>`}).join("")}</svg></section>
-<section class="card side"><h2>${t(8)}</h2>${all.map(([n,x])=>`<button class="row ${n==city?"on":""}" data-c="${n}"><span>${nm(n)}</span><b>${Math.round(x.t)}°</b></button>`).join("")}</section>
+const app=$("#app"),html=`<h1>${t(0)}</h1><p class="m">${nm(city)} · ${t(1)} ${at(c.at)}</p><div class="grid">
+${kpi.map(([i,v])=>{const n=parseInt(v);return `<section class="card k${i==5?" sky":""}"><small>${t(i)}</small>${i==5?`<strong>${v}</strong>${icon(c.c)}`:`<strong data-n="${n}" data-s="${String(v).slice(String(n).length)}">${v}</strong>`}</section>`}).join("")}
+<section id="map" class="card wide"><h2>${t(7)}</h2><svg viewBox="-10 -20 520 545" direction="ltr" style="max-height:560px"><path class="land" d="${MAP}"/>${all.map(([n,x])=>{const [px,py]=xy(x.lon,x.lat);return `<g class="pin ${n==city?"sel":""}" data-c="${n}" tabindex="0" role="button" aria-label="${nm(n)}"><circle class="halo" cx="${px}" cy="${py}" r="9" fill="${col(x.t)}" style="animation-delay:${(px%7)/3}s"/><circle cx="${px}" cy="${py}" r="9" fill="${col(x.t)}"/><text x="${px}" y="${py+(["Alger","Annaba","Oran","Sétif","Ghardaïa"].includes(n)?-14:22)}">${nm(n)} \u2066${Math.round(x.t)}°\u2069</text></g>`}).join("")}</svg></section>
+<section class="card side"><h2>${t(8)}</h2>${all.map(([n,x])=>`<button class="row ${n==city?"on":""}" data-c="${n}" aria-pressed="${n==city}"><span>${nm(n)}</span><b>${Math.round(x.t)}°</b></button>`).join("")}</section>
 <section id="chart" class="card wide"><h2>${t(6)} · ${nm(city)}</h2>${chart(c.hist)}</section>
-<section id="alerts" class="card side"><h2>${t(9)}</h2>${alerts.join("")||`<p class="m">${t(10)}</p>`}</section></div>`}
+<section id="alerts" class="card side"><h2>${t(9)}</h2>${alerts.join("")||`<p class="m">${t(10)}</p>`}</section></div>`;
+if(!app.querySelector("h1")){app.innerHTML=html;app.removeAttribute("aria-busy")}else set(app,html);
+app.querySelectorAll("[data-n]").forEach(count);
+const key=city+JSON.stringify(c.hist),line=app.querySelector("polyline");
+if(key!==shown.key&&!still()){line.setAttribute("pathLength","1");line.animate([{strokeDasharray:1,strokeDashoffset:1},{strokeDasharray:1,strokeDashoffset:0}],{duration:1200,easing:"cubic-bezier(.4,0,.2,1)"});fade(line.previousElementSibling)}
+else line.setAttribute("pathLength","1");
+if(shown.lang&&shown.lang!==lang)fade(app);else if(shown.city&&shown.city!==city)app.querySelectorAll(":scope>p,.k strong,#chart h2").forEach(fade);
+shown={key,lang,city}}
 const B=[-8.6844, 19.057364, 11.999506, 37.118381, 23.206448530562845, 26.304409811143348];function xy(lon,lat){return[10+(lon-B[0])*B[4],10+(B[3]-lat)*B[5]]}
 addEventListener("click",e=>{const l=e.target.closest("[data-l]"),c=e.target.closest("[data-c]");if(l)lang=l.dataset.l;if(c)city=c.dataset.c;if(l||c)draw()});
-addEventListener("keydown",e=>{const c=e.target.closest("g[data-c]");if(c&&e.key=="Enter"){city=c.dataset.c;draw()}});
+addEventListener("keydown",e=>{const c=e.target.closest("g[data-c]");if(c&&(e.key=="Enter"||e.key==" ")){e.preventDefault();city=c.dataset.c;draw()}});
 $("#theme").onclick=e=>{const root=document.documentElement,swap=()=>root.dataset.theme=root.dataset.theme=="dark"?"":"dark";
 if(!document.startViewTransition||matchMedia("(prefers-reduced-motion:reduce)").matches)return swap();
 const r=e.currentTarget.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
 document.startViewTransition(swap).ready.then(()=>root.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:600,easing:"ease-in-out",pseudoElement:"::view-transition-new(root)"}))};
-const load=()=>fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;draw()}).catch(()=>{if(!D)$("#app").innerHTML=`<p class="chip">${t(23)}</p>`});
-draw();load();setInterval(load,300000);
+const load=()=>fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;draw()}).catch(()=>{if(!D)$("#app").removeAttribute("aria-busy"),$("#app").innerHTML=`<p class="chip">${t(23)}</p>`});
+addEventListener("resize",()=>thumb($("#langs")));draw();load();setInterval(load,300000);
 </script></body></html>
